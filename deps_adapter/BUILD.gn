@@ -148,7 +148,6 @@ if (defined(ohos_lite)) {
       "${key_management_adapter_path}/impl/src/common/mbedtls_ec_adapter.c",
       "${key_management_adapter_path}/impl/src/huks_adapter.c",
       "${key_management_adapter_path}/impl/src/huks_adapter_utils.c",
-      "${key_management_adapter_path}/impl/src/standard/crypto_hash_to_point.c",
       "${key_management_adapter_path}/impl/src/standard/huks_adapter_diff_impl.c",
       "${os_adapter_path}/impl/src/hc_log.c",
       "${os_adapter_path}/impl/src/hc_err_trace.c",
@@ -161,6 +160,12 @@ if (defined(ohos_lite)) {
 
     defines = []
     defines += [ "DEV_AUTH_ENABLE_CE" ]
+    if (device_auth_support_openssl) {
+      defines += [ "DEV_AUTH_USE_OPENSSL_HASH_TO_POINT" ]
+      sources += [
+        "${key_management_adapter_path}/impl/src/standard/crypto_hash_to_point.c",
+      ]
+    }
     if (enable_extend_plugin) {
       defines += [ "DEV_AUTH_PLUGIN_ENABLE" ]
       sources += [ "${os_adapter_path}/impl/src/linux/dev_auth_dynamic_load.c" ]
@@ -188,8 +193,10 @@ if (defined(ohos_lite)) {
       "huks:libhukssdk",
       "init:libbegetutil",
       "mbedtls:mbedtls_shared",
-      "openssl:libcrypto_shared",
     ]
+    if (device_auth_support_openssl) {
+      external_deps += [ "openssl:libcrypto_shared" ]
+    }
   }
 
   ohos_static_library("deviceauth_hal_linux_test") {
@@ -202,7 +209,6 @@ if (defined(ohos_lite)) {
       "${key_management_adapter_path}/impl/src/common/mbedtls_ec_adapter.c",
       "${key_management_adapter_path}/impl/src/huks_adapter.c",
       "${key_management_adapter_path}/impl/src/huks_adapter_utils.c",
-      "${key_management_adapter_path}/impl/src/standard/crypto_hash_to_point.c",
       "${key_management_adapter_path}/impl/src/standard/huks_adapter_diff_impl.c",
       "${os_adapter_path}/impl/src/hc_log.c",
       "${os_adapter_path}/impl/src/hc_err_trace.c",
@@ -214,6 +220,12 @@ if (defined(ohos_lite)) {
     ]
 
     defines = []
+    if (device_auth_support_openssl) {
+      defines += [ "DEV_AUTH_USE_OPENSSL_HASH_TO_POINT" ]
+      sources += [
+        "${key_management_adapter_path}/impl/src/standard/crypto_hash_to_point.c",
+      ]
+    }
     if (enable_extend_plugin) {
       defines += [ "DEV_AUTH_PLUGIN_ENABLE" ]
       sources += [ "${os_adapter_path}/impl/src/linux/dev_auth_dynamic_load.c" ]
@@ -241,7 +253,9 @@ if (defined(ohos_lite)) {
       "huks:libhukssdk",
       "init:libbegetutil",
       "mbedtls:mbedtls_shared",
-      "openssl:libcrypto_shared",
     ]
+    if (device_auth_support_openssl) {
+      external_deps += [ "openssl:libcrypto_shared" ]
+    }
   }
 }

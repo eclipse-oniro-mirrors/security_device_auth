@@ -11,6 +11,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import("//base/security/device_auth/deviceauth_env.gni")
 import("//build/ohos.gni")
 
 group("deviceauth_sdk_build") {
@@ -33,7 +34,7 @@ group("deviceauth_build") {
 }
 
 group("deviceauth_napi_build") {
-  if (os_level == "standard" && support_jsapi) {
+  if (os_level == "standard" && support_jsapi && device_auth_support_napi) {
     deps = [ "interfaces/kits/napi:deviceauthentication" ]
   }
 }

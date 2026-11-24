@@ -123,7 +123,14 @@ enum DevAuthReportProcessCode {
 #define DEFAULT_PNAMEID "device_auth"
 #define DEFAULT_PVERSIONID "1.0"
 
-#ifndef DEV_AUTH_HIVIEW_ENABLE
+/* Keep compatibility with callers that only define DEV_AUTH_HIVIEW_ENABLE. */
+#if defined(DEV_AUTH_HIVIEW_ENABLE) && \
+    !defined(DEV_AUTH_HISYSEVENT_ENABLE) && !defined(DEV_AUTH_HITRACE_ENABLE)
+#define DEV_AUTH_HISYSEVENT_ENABLE
+#define DEV_AUTH_HITRACE_ENABLE
+#endif
+
+#ifndef DEV_AUTH_HISYSEVENT_ENABLE
 
 #define DEV_AUTH_REPORT_CALL_EVENT(eventData)
 #define DEV_AUTH_REPORT_FAULT_EVENT(eventdata)
