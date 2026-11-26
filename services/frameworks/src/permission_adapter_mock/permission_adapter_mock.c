@@ -22,20 +22,9 @@ int32_t CheckInterfacePermission(const char *permission)
     return HC_SUCCESS;
 }
 
-int32_t CheckPermission(int32_t methodId)
-{
-    (void)methodId;
-    return HC_SUCCESS;
-}
-
 int32_t GetCallingUid(void)
 {
     return 0;
-}
-
-int32_t CheckRestoreCallPermission(void)
-{
-    return HC_SUCCESS;
 }
 
 bool IsCallerSystemApp(void)
