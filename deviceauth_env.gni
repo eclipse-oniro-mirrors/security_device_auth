@@ -86,12 +86,10 @@ device_auth_support_os_account =
 
 # Keep the historical default for standalone builds: without product part
 # information, the memmgr/eventhandler dependent paths are disabled.
-if (defined(global_parts_info)) {
+if (deviceauth_parts_info_available) {
   device_auth_support_memmgr =
-      defined(global_parts_info.resourceschedule_memmgr) &&
-      defined(global_parts_info.resourceschedule_memmgr_override)
-  device_auth_support_eventhandler =
-      defined(global_parts_info.notification_eventhandler)
+      has_resourceschedule_memmgr && has_resourceschedule_memmgr_override
+  device_auth_support_eventhandler = has_notification_eventhandler
 } else {
   device_auth_support_memmgr = false
   device_auth_support_eventhandler = false

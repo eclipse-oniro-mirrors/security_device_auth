@@ -176,7 +176,6 @@ sdk_load_on_demand_files =
 sdk_load_on_demand_mock_files = 
     [ "${frameworks_path}/sdk/sa_load_on_demand/src/mock/sa_load_on_demand_mock.cpp" ]
 
-sa_load_on_demand_files = cache_common_event_handler_files + critical_handler_files
 sa_load_on_demand_mock_files = cache_common_event_handler_mock_files + critical_handler_mock_files + unload_handler_mock_files
 
 hiview_adapter_files = [

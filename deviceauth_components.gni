@@ -26,9 +26,6 @@ has_security_access_token = !deviceauth_parts_info_available ||
 has_communication_dsoftbus = !deviceauth_parts_info_available ||
                              defined(global_parts_info.communication_dsoftbus)
 
-has_communication_ipc = !deviceauth_parts_info_available ||
-                        defined(global_parts_info.communication_ipc)
-
 has_communication_netmanager_base =
     !deviceauth_parts_info_available ||
     defined(global_parts_info.communication_netmanager_base)
@@ -39,18 +36,6 @@ has_hiviewdfx_hisysevent = !deviceauth_parts_info_available ||
 has_hiviewdfx_hitrace = !deviceauth_parts_info_available ||
                         defined(global_parts_info.hiviewdfx_hitrace)
 
-has_hiviewdfx_hilog = !deviceauth_parts_info_available ||
-                      defined(global_parts_info.hiviewdfx_hilog)
-
-has_hiviewdfx_hilog_lite = !deviceauth_parts_info_available ||
-                           defined(global_parts_info.hiviewdfx_hilog_lite)
-
-has_security_huks = !deviceauth_parts_info_available ||
-                    defined(global_parts_info.security_huks)
-
-has_thirdparty_mbedtls = !deviceauth_parts_info_available ||
-                         defined(global_parts_info.thirdparty_mbedtls)
-
 has_thirdparty_openssl = !deviceauth_parts_info_available ||
                          defined(global_parts_info.thirdparty_openssl)
 
@@ -59,15 +44,6 @@ has_thirdparty_cjson = !deviceauth_parts_info_available ||
 
 has_thirdparty_bounds = !deviceauth_parts_info_available ||
                         defined(global_parts_info.thirdparty_bounds_checking_function)
-
-has_commonlibrary_c_utils = !deviceauth_parts_info_available ||
-                            defined(global_parts_info.commonlibrary_c_utils)
-
-has_commonlibrary_utils_lite = !deviceauth_parts_info_available ||
-                               defined(global_parts_info.commonlibrary_utils_lite)
-
-has_startup_init = !deviceauth_parts_info_available ||
-                   defined(global_parts_info.startup_init)
 
 has_account_os_account = !deviceauth_parts_info_available ||
                          defined(global_parts_info.account_os_account)
@@ -91,12 +67,6 @@ has_resourceschedule_memmgr_override =
 
 has_systemabilitymgr_samgr = !deviceauth_parts_info_available ||
                              defined(global_parts_info.systemabilitymgr_samgr)
-
-has_systemabilitymgr_samgr_lite = !deviceauth_parts_info_available ||
-                                  defined(global_parts_info.systemabilitymgr_samgr_lite)
-
-has_systemabilitymgr_safwk = !deviceauth_parts_info_available ||
-                             defined(global_parts_info.systemabilitymgr_safwk)
 
 has_arkui_napi = !deviceauth_parts_info_available ||
                  defined(global_parts_info.arkui_napi)
