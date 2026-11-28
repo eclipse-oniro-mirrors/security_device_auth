@@ -14,7 +14,8 @@
  */
 
 #include "huks_adapter_diff_impl.h"
-#ifdef DEV_AUTH_USE_OPENSSL_HASH_TO_POINT
+#if defined(DEV_AUTH_USE_OPENSSL_HASH_TO_POINT) || \
+    !defined(DEV_AUTH_USE_MBEDTLS_HASH_TO_POINT)
 #include "crypto_hash_to_point.h"
 #else
 #include "mbedtls_ec_adapter.h"
@@ -37,7 +38,8 @@ int32_t InitHks(void)
 
 int32_t HashToPointX25519(const Uint8Buff *hash, Uint8Buff *outEcPoint)
 {
-#ifdef DEV_AUTH_USE_OPENSSL_HASH_TO_POINT
+#if defined(DEV_AUTH_USE_OPENSSL_HASH_TO_POINT) || \
+    !defined(DEV_AUTH_USE_MBEDTLS_HASH_TO_POINT)
     struct HksBlob hashBlob = { hash->length, hash->val };
     struct HksBlob pointBlob = { outEcPoint->length, outEcPoint->val };
 
