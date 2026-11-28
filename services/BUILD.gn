@@ -299,11 +299,7 @@ if (os_level == "mini" || os_level == "small") {
       ]
     }
     if (timeline_memmgr_enable) {
-      if (device_auth_support_memmgr_client) {
-        external_deps += [ "memmgr:memmgrclient" ]
-      } else {
-        external_deps += [ "memmgr_override:memmgrclient" ]
-      }
+      external_deps += [ "memmgr:memmgrclient" ]
     }
   }
 

@@ -58,9 +58,6 @@ has_ability_ability_base = !deviceauth_parts_info_available ||
 has_notification_eventhandler = !deviceauth_parts_info_available ||
                                 defined(global_parts_info.notification_eventhandler)
 
-has_resourceschedule_memmgr = !deviceauth_parts_info_available ||
-                              defined(global_parts_info.resourceschedule_memmgr)
-
 has_resourceschedule_memmgr_override =
     !deviceauth_parts_info_available ||
     defined(global_parts_info.resourceschedule_memmgr_override)

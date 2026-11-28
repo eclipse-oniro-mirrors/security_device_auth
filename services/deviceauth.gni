@@ -528,10 +528,9 @@ if (support_os_account) {
 timeline_memmgr_enable = device_auth_support_memmgr
 event_handler_enabled = device_auth_support_eventhandler
 
-# Cache common event handling depends on both memmgr override and the full
-# account stack. When either is missing, keep the historical mock path.
-cache_common_event_enabled =
-    timeline_memmgr_enable && support_os_account
+# Keep the historical behavior: the memmgr override switch also controls the
+# cache common event handler.
+cache_common_event_enabled = timeline_memmgr_enable
 
 if (defined(ohos_lite)) {
   deviceauth_files += security_label_adapter_mock_files

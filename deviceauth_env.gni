@@ -87,13 +87,11 @@ device_auth_support_os_account =
 # Keep the historical default for standalone builds: without product part
 # information, the memmgr/eventhandler dependent paths are disabled.
 if (deviceauth_parts_info_available) {
-  # The override part is the historical switch for the critical handler.
-  # Keep it working when a product integrates only memmgr_override.
+  # Keep the historical memmgr override semantics: the override part alone
+  # controls the critical handler and its memmgr client dependency.
   device_auth_support_memmgr = has_resourceschedule_memmgr_override
-  device_auth_support_memmgr_client = has_resourceschedule_memmgr
   device_auth_support_eventhandler = has_notification_eventhandler
 } else {
   device_auth_support_memmgr = false
-  device_auth_support_memmgr_client = false
   device_auth_support_eventhandler = false
 }
