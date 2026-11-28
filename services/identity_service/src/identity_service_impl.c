@@ -64,7 +64,7 @@ static void ISRecordAndReport(int32_t osAccountId, const Credential *credential,
     CopyHcStringForcibly(&operation->function, funcName);
     operation->operationType = OPERATION_IDENTITY_SERVICE;
     RecordOperationData(osAccountId, operation);
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData;
     eventData.funcName = funcName;
     eventData.osAccountId = osAccountId;

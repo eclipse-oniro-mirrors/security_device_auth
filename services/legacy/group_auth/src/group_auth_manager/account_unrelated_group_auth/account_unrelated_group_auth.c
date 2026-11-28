@@ -256,7 +256,7 @@ static int32_t DasOnFinishToPeer(int64_t requestId, const CJson *out, const Devi
 
 static void ReportV1UnrelatedAuthCallEvent(int64_t requestId, const CJson *authParam)
 {
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData;
     eventData.appId = SOFTBUS_APP_ID;
     eventData.funcName = AUTH_DEV_EVENT;

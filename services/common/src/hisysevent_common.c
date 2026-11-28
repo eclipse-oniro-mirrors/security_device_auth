@@ -19,7 +19,7 @@
 #include "hc_dev_info.h"
 #include "string_util.h"
 
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
 
 static int32_t WHITE_LIST[] = {
     PEER_OCCUR_ERROR,
@@ -81,7 +81,7 @@ void BuildStageRes(DevAuthBehaviorEvent *eventData, int32_t errorCode)
 
 void ReportBehaviorBeginEvent(bool isBind, bool isClient, int64_t reqId)
 {
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     char *funcName = isBind ? ADD_MEMBER_EVENT : AUTH_DEV_EVENT;
     DevAuthBizScene scene = GetBizScene(isBind, isClient);
     DevAuthBehaviorEvent eventData = { 0 };
@@ -111,7 +111,7 @@ void ReportBehaviorBeginEvent(bool isBind, bool isClient, int64_t reqId)
 
 void ReportBehaviorBeginResultEvent(bool isBind, bool isClient, int64_t reqId, const char *peerUdid, int32_t res)
 {
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     char *funcName = isBind ? ADD_MEMBER_EVENT : AUTH_DEV_EVENT;
     DevAuthBizScene scene = GetBizScene(isBind, isClient);
     DevAuthBehaviorEvent eventData = { 0 };

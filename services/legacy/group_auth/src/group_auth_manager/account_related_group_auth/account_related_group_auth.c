@@ -815,7 +815,7 @@ static int32_t PrepareAccountDataToSelf(const CJson *sendToSelf, int32_t authFor
 
 static void ReportV1RelatedAuthCallEvent(int64_t requestId, const CJson *authParam)
 {
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData;
     eventData.appId = SOFTBUS_APP_ID;
     eventData.callResult = DEFAULT_CALL_RESULT;

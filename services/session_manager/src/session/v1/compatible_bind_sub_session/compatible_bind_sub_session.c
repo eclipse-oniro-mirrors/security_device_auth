@@ -277,7 +277,7 @@ static int32_t SendBindDataToPeer(CompatibleBindSubSession *session, CJson *out)
 
 static void ReportV1BindCallEvent(const CompatibleBindSubSession *session)
 {
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData;
     eventData.appId = session->base.appId;
     eventData.funcName = ADD_MEMBER_EVENT;
