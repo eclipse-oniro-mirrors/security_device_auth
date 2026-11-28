@@ -34,7 +34,7 @@ ohos_fuzztest("DevAuthServAddMemberToGroupFuzzTest") {
   sources += identity_service_mock_files
   sources += deviceauth_files
   sources += hiview_adapter_files
-  if (device_auth_enable_soft_bus_channel == true) {
+  if (device_auth_support_soft_bus == true) {
     sources -= soft_bus_channel_files
     sources += soft_bus_channel_mock_files
   }
@@ -63,7 +63,7 @@ ohos_fuzztest("DevAuthServAddMemberToGroupFuzzTest") {
     "hisysevent:libhisysevent",
     "hitrace:hitrace_meter",
   ]
-  if (device_auth_enable_soft_bus_channel) {
+  if (device_auth_support_soft_bus) {
     external_deps += [ "dsoftbus:softbus_client" ]
   }
 }

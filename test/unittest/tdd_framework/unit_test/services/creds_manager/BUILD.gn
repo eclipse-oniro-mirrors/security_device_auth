@@ -42,7 +42,7 @@ ohos_unittest("creds_manager_test") {
     sources += account_auth_plugin_mock_files
     sources += account_task_manager_mock_files
   }
-  if (device_auth_enable_soft_bus_channel) {
+  if (device_auth_support_soft_bus) {
     sources -= soft_bus_channel_files
     sources += soft_bus_channel_mock_files
   }
@@ -93,7 +93,7 @@ ohos_unittest("creds_manager_test") {
     "mbedtls:mbedtls_shared",
     "openssl:libcrypto_static",
   ]
-  if (device_auth_enable_soft_bus_channel) {
+  if (device_auth_support_soft_bus) {
     external_deps += [ "dsoftbus:softbus_client" ]
   }
 }

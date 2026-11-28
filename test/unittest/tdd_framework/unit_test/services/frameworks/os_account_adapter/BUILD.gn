@@ -34,7 +34,7 @@ if (support_os_account) {
     sources += identity_service_mock_files
     sources += hal_common_files
     sources += hiview_adapter_files
-    if (device_auth_enable_soft_bus_channel) {
+    if (device_auth_support_soft_bus) {
       sources -= soft_bus_channel_files
       sources += soft_bus_channel_mock_files
     }
@@ -115,7 +115,7 @@ if (support_os_account) {
       "os_account:os_account_innerkits",
       "samgr:samgr_proxy",
     ]
-    if (device_auth_enable_soft_bus_channel) {
+    if (device_auth_support_soft_bus) {
       external_deps += [ "dsoftbus:softbus_client" ]
     }
   }
