@@ -59,6 +59,10 @@ void RemoveOsAccountEventCallback(EventCallbackId callbackId)
 
 void InitOsAccountAdapter(void) {}
 
+void SubscribeSystemAbility(void) {}
+
+void UnSubscribeAll(void) {}
+
 void DestroyOsAccountAdapter(void) {}
 
 int32_t GetAllOsAccountIds(int32_t **osAccountIds, uint32_t *size)

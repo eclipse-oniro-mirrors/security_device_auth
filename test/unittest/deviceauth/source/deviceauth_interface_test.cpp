@@ -1865,7 +1865,8 @@ HWTEST_F(DeviceAuthInterfaceTest, DeviceAuthInterfaceTest036, TestSize.Level0)
 {
     CJson *inputDataJson = CreateJson();
     HandleCacheCommonEvent();
-    HandleCacheCommonEventInner(TEST_EVENT_NAME, 0);
+    std::map<std::string, std::string> want;
+    HandleCacheCommonEventInner(TEST_EVENT_NAME, 0, want);
     EXPECT_NE(inputDataJson, nullptr);
     FreeJson(inputDataJson);
     int32_t res = InitOperationDataManager();
@@ -1900,6 +1901,50 @@ HWTEST_F(DeviceAuthInterfaceTest, DeviceAuthInterfaceTest037, TestSize.Level0)
     osAccountId = GetOsAccountFromExtraData(&extraData,
         OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_DISTRIBUTED_ACCOUNT_LOGOUT, want);
     EXPECT_EQ(osAccountId, MAIN_OS_ACCOUNT_ID);
+}
+
+HWTEST_F(DeviceAuthInterfaceTest, DeviceAuthInterfaceTest038, TestSize.Level0)
+{
+    int32_t res = InitOperationDataManager();
+    ASSERT_EQ(res, HC_SUCCESS);
+    int32_t osAccountId = DEFAULT_OS_ACCOUNT;
+    std::string data("");
+    std::map<std::string, std::string> want;
+    want.insert(std::pair<std::string, std::string>(COMMON_EVENT_ACTION_NAME, "usual.event.USER_UNLOCKED"));
+    OHOS::OnDemandReasonExtraData extraData(osAccountId, data, want);
+    HandleOneCacheCommonEvent(&extraData);
+
+    std::string eventName = "usual.event.USER_REMOVED";
+    want[COMMON_EVENT_ACTION_NAME] = eventName;
+    OHOS::OnDemandReasonExtraData removedData(osAccountId, data, want);
+    HandleOneCacheCommonEvent(&removedData);
+
+    eventName = "usual.event.USER_SWITCHED";
+    want[COMMON_EVENT_ACTION_NAME] = eventName;
+    OHOS::OnDemandReasonExtraData switchedData(osAccountId, data, want);
+    HandleOneCacheCommonEvent(&switchedData);
+
+    eventName = "usual.event.DISTRIBUTED_ACCOUNT_LOGIN";
+    want[COMMON_EVENT_ACTION_NAME] = eventName;
+    want[FIELD_USER_ID] = MAIN_OS_ACCOUNT_ID_STR;
+    OHOS::OnDemandReasonExtraData loginData(osAccountId, data, want);
+    HandleOneCacheCommonEvent(&loginData);
+
+    eventName = "usual.event.UNKNOWN_EVENT";
+    want[COMMON_EVENT_ACTION_NAME] = eventName;
+    OHOS::OnDemandReasonExtraData unknownData(osAccountId, data, want);
+    HandleOneCacheCommonEvent(&unknownData);
+
+    std::map<std::string, std::string> emptyWant;
+    OHOS::OnDemandReasonExtraData noActionData(osAccountId, data, emptyWant);
+    HandleOneCacheCommonEvent(&noActionData);
+
+    std::map<std::string, std::string> innerWant;
+    innerWant[FIELD_SUB_PROFILE_ID] = "0";
+    HandleCacheCommonEventInner("usual.event.DISTRIBUTED_ACCOUNT_LOGIN", MAIN_OS_ACCOUNT_ID, innerWant);
+    HandleCacheCommonEventInner("usual.event.USER_UNLOCKED", DEFAULT_OS_ACCOUNT, innerWant);
+    HandleCacheCommonEventInner("usual.event.USER_REMOVED", DEFAULT_OS_ACCOUNT, innerWant);
+    DestroyOperationDataManager();
 }
 
 class AvInterfaceTest : public testing::Test {

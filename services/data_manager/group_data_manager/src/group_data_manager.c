@@ -1811,6 +1811,7 @@ static void AddDeviceToInactiveDeviceVec(const char *udid)
 static void OnGroupRelationChange(GroupRelationChangeType type, int32_t osAccountId,
     int32_t subProfileId, const char *groupId, const char *udid)
 {
+    (void)LockHcMutex(g_databaseMutex);
     switch (type) {
         case GROUP_RELATION_ACTIVE:
             PostGroupActive(osAccountId, subProfileId, groupId);
@@ -1829,6 +1830,7 @@ static void OnGroupRelationChange(GroupRelationChangeType type, int32_t osAccoun
             LOGW("[DB]: invalid type!");
             break;
     }
+    UnlockHcMutex(g_databaseMutex);
 }
 
 static void OnSubProfileSwitched(int32_t osAccountId, int32_t subProfileId)
@@ -1870,6 +1872,7 @@ static void OnSubProfileDeleted(int32_t osAccountId, int32_t subProfileId)
         (void)DelGroupInner(osAccountId, subProfileId, false, &delGroupParams);
     }
     ClearGroupEntryVec(&groupEntryVec);
+    (void)SaveOsAccountDb(osAccountId);
 }
 #endif
 

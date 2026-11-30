@@ -16,6 +16,8 @@ public:
     MOCK_METHOD(int32_t, DevAuthGetRealOsAccountLocalId, (int32_t inputId));
     MOCK_METHOD(bool, CheckIsForegroundOsAccountId, (int32_t osAccountId));
     MOCK_METHOD(void, InitOsAccountAdapter, ());
+    MOCK_METHOD(void, SubscribeSystemAbility, ());
+    MOCK_METHOD(void, UnSubscribeAll, ());
     MOCK_METHOD(void, DestroyOsAccountAdapter, ());
     MOCK_METHOD(int32_t, GetAllOsAccountIds, (int32_t **osAccountIds, uint32_t *size));
     MOCK_METHOD(bool, IsOsAccountSupported, ());
