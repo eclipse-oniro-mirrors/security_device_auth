@@ -232,7 +232,7 @@ static bool IsMetaNode(const CJson *context)
 
 static void ReportBehaviorEvent(const SessionImpl *impl, bool isProcessEnd, bool isBehaviorEnd, int32_t res)
 {
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     bool isBind = true;
     (void)GetBoolFromJson(impl->context, FIELD_IS_BIND, &isBind);
     char *funcName = isBind ? ADD_MEMBER_EVENT : AUTH_DEV_EVENT;
@@ -282,7 +282,7 @@ static void ReportBehaviorEvent(const SessionImpl *impl, bool isProcessEnd, bool
 
 static void ReportBindAndAuthCallEvent(const SessionImpl *impl, int32_t callResult, bool isV1Session)
 {
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData;
     eventData.appId = impl->base.appId;
     (void)GetIntFromJson(impl->context, FIELD_OS_ACCOUNT_ID, &eventData.osAccountId);
@@ -317,7 +317,7 @@ static void ReportBindAndAuthCallEvent(const SessionImpl *impl, int32_t callResu
 static void ReportBindAndAuthFaultEvent(const SessionImpl *impl, int32_t errorCode, bool isV1Session,
     const char *operationRecord, const char *commonEventRecord)
 {
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     CJson *extJson = CreateJson();
     if (extJson == NULL) {
         return;

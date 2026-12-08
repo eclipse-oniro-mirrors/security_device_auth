@@ -514,7 +514,7 @@ static void ReportGroupFaultEvent(CJson *operationInfo, const GroupManagerTask *
     (void)GetOperationDataRecently(task->osAccountId, OPERATION_GROUP,
         operationRecord, DEFAULT_RECENT_OPERATION_CNT * DEFAULT_RECORD_OPERATION_SIZE, DEFAULT_RECENT_OPERATION_CNT);
     LOGI("Recent operation : %" LOG_PUB "s", operationRecord);
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     (void)AddStringToJson(operationInfo, FIELD_OPERATION_RECORD, operationRecord);
     (void)AddStringToJson(operationInfo, FIELD_ERR_TRACE, GET_ERR_TRACE());
     char *extJsonString = PackJsonToString(operationInfo);
@@ -653,7 +653,7 @@ static int32_t CreateGroupInner(int32_t osAccountId, int64_t requestId, const ch
     return HC_SUCCESS;
 }
 
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
 static DevAuthCallEvent BuildCallEventData(const char *appId, const char *funcName, const int32_t osAccountId,
     const int32_t callResult, const int32_t processCode)
 {
@@ -671,7 +671,7 @@ static DevAuthCallEvent BuildCallEventData(const char *appId, const char *funcNa
 }
 #endif
 
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
 static int32_t GetGroupTypeFromParams(const char *createParams)
 {
     CJson *params = CreateJsonFromString(createParams);
@@ -695,7 +695,7 @@ static int32_t RequestCreateGroup(int32_t osAccountId, int64_t requestId, const 
     LOGI("CreateGroup elapsed time:  %" LOG_PUB PRId64 " milliseconds, [OsAccountId]: %" LOG_PUB "d",
         elapsedTime, osAccountId);
     DEV_AUTH_REPORT_UE_CALL_EVENT_BY_PARAMS(osAccountId, createParams, appId, CREATE_GROUP_EVENT);
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData = BuildCallEventData(appId, CREATE_GROUP_EVENT, osAccountId,
         res, PROCESS_CREATE_GROUP);
     eventData.groupType = GetGroupTypeFromParams(createParams);
@@ -743,7 +743,7 @@ static int32_t RequestDeleteGroup(int32_t osAccountId, int64_t requestId, const 
     int64_t elapsedTime = endTime - startTime;
     LOGI("DeleteGroup elapsed time:  %" LOG_PUB PRId64 " milliseconds", elapsedTime);
     DEV_AUTH_REPORT_UE_CALL_EVENT_BY_PARAMS(osAccountId, disbandParams, appId, DELETE_GROUP_EVENT);
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData = BuildCallEventData(appId, DELETE_GROUP_EVENT, osAccountId,
         res, PROCESS_DELETE_GROUP);
     eventData.executionTime = elapsedTime;
@@ -977,7 +977,7 @@ static int32_t RequestAddMemberToGroup(int32_t osAccountId, int64_t requestId, c
     ReportBehaviorBeginEvent(true, true, requestId);
     int32_t res = RequestAddMemberToGroupInner(osAccountId, requestId, appId, addParams);
     ReportBehaviorBeginResultEvent(true, true, requestId, NULL, res);
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     const char *callEventFuncName = GetAddMemberCallEventFuncName(addParams);
     DEV_AUTH_REPORT_UE_CALL_EVENT_BY_PARAMS(osAccountId, addParams, appId, callEventFuncName);
 #endif
@@ -1193,7 +1193,7 @@ static int32_t RequestDeleteMemberFromGroup(int32_t osAccountId, int64_t request
     int64_t elapsedTime = endTime - startTime;
     LOGI("DeleteMemberFromGroup elapsed time:  %" LOG_PUB PRId64 " milliseconds", elapsedTime);
     DEV_AUTH_REPORT_UE_CALL_EVENT_BY_PARAMS(osAccountId, deleteParams, appId, DEL_MEMBER_EVENT);
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData = BuildCallEventData(appId, DEL_MEMBER_EVENT, osAccountId,
         res, PROCESS_DELETE_MEMBER_FROM_GROUP);
     eventData.executionTime = elapsedTime;
@@ -1276,7 +1276,7 @@ static int32_t AddMultiMembersToGroupInner(int32_t osAccountId, const char *appI
 static void DevAuthReportCallEventWithResult(const char *appId, const char *funcName, const int32_t osAccountId,
     const int32_t callResult, const int32_t processCode)
 {
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData;
     eventData.appId = appId;
     eventData.funcName = funcName;

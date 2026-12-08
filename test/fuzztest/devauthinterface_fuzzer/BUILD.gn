@@ -70,7 +70,11 @@ ohos_fuzztest("DevAuthInterfaceFuzzTest") {
   sources += save_trusted_info_files
   sources += creds_manager_files
   sources += broadcast_manager_files
-  sources += soft_bus_channel_files
+  if (device_auth_support_soft_bus) {
+    sources += soft_bus_channel_files
+  } else {
+    sources += soft_bus_channel_mock_files
+  }
   sources += deviceauth_ipc_files
   sources += permission_adapter_files
   sources += sa_load_on_demand_mock_files
@@ -154,7 +158,7 @@ ohos_fuzztest("DevAuthInterfaceFuzzTest") {
     "samgr:samgr_proxy",
     "safwk:system_ability_fwk",
   ]
-  if (device_auth_enable_soft_bus_channel) {
+  if (device_auth_support_soft_bus) {
     external_deps += [ "dsoftbus:softbus_client" ]
   }
 }

@@ -29,7 +29,7 @@ extern "C" {
 #define ACCOUNT_NOT_LOGIN 36875
 #define ACCOUNT_LOGINED_NOT_SAME_AS_PEER 36876
 
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
 DevAuthBizScene GetBizScene(bool isBind, bool isClient);
 void BuildStageRes(DevAuthBehaviorEvent *eventData, int32_t errorCode);
 #endif

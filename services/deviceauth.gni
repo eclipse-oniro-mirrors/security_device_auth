@@ -176,15 +176,24 @@ sdk_load_on_demand_files =
 sdk_load_on_demand_mock_files = 
     [ "${frameworks_path}/sdk/sa_load_on_demand/src/mock/sa_load_on_demand_mock.cpp" ]
 
-sa_load_on_demand_files = cache_common_event_handler_files + critical_handler_files
 sa_load_on_demand_mock_files = cache_common_event_handler_mock_files + critical_handler_mock_files + unload_handler_mock_files
 
 hiview_adapter_files = [
   "${dev_frameworks_path}/src/hiview_adapter/hidump_adapter.c",
-  "${dev_frameworks_path}/src/hiview_adapter/hisysevent_adapter.cpp",
-  "${dev_frameworks_path}/src/hiview_adapter/hitrace_adapter.cpp",
   "${dev_frameworks_path}/src/hiview_adapter/performance_dumper.c",
 ]
+
+if (device_auth_support_hisysevent) {
+  hiview_adapter_files += [
+    "${dev_frameworks_path}/src/hiview_adapter/hisysevent_adapter.cpp",
+  ]
+}
+
+if (device_auth_support_hitrace) {
+  hiview_adapter_files += [
+    "${dev_frameworks_path}/src/hiview_adapter/hitrace_adapter.cpp",
+  ]
+}
 
 account_subscriber_files =
     [ "${dev_frameworks_path}/src/account_subscriber/account_subscriber.cpp" ]
@@ -497,7 +506,7 @@ if (enable_extend_plugin) {
   deviceauth_files += account_task_manager_mock_files
 }
 
-if (device_auth_enable_soft_bus_channel == true) {
+if (device_auth_support_soft_bus) {
   deviceauth_files += soft_bus_channel_files
 } else {
   deviceauth_files += soft_bus_channel_mock_files
@@ -509,35 +518,19 @@ if (enable_broadcast == true) {
   deviceauth_files += broadcast_manager_mock_files
 }
 
-if (!defined(ohos_lite) && (!defined(global_parts_info) ||
-                            defined(global_parts_info.account_os_account))) {
+support_os_account = device_auth_support_os_account
+if (support_os_account) {
   deviceauth_files += os_account_adapter_files
-  support_os_account = true
 } else {
   deviceauth_files += os_account_adapter_mock_files
-  support_os_account = false
 }
 
-if (defined(global_parts_info) &&
-    defined(global_parts_info.notification_common_event_service)) {
-  common_event_enabled = true
-} else {
-  common_event_enabled = false
-}
+timeline_memmgr_enable = device_auth_support_memmgr
+event_handler_enabled = device_auth_support_eventhandler
 
-if (defined(global_parts_info) && 
-    defined(global_parts_info.resourceschedule_memmgr_override)) {
-  timeline_memmgr_enable = true
-} else {
-  timeline_memmgr_enable = false
-}
-
-if (defined(global_parts_info) && 
-    defined(global_parts_info.notification_eventhandler)) {
-  event_handler_enabled = true
-} else {
-  event_handler_enabled = false
-}
+# Keep the historical behavior: the memmgr override switch also controls the
+# cache common event handler.
+cache_common_event_enabled = timeline_memmgr_enable
 
 if (defined(ohos_lite)) {
   deviceauth_files += security_label_adapter_mock_files

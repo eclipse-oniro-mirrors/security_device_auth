@@ -36,7 +36,14 @@
 #define TRACE_TAG_ON_REQUEST "OnRequest"
 #define TRACE_TAG_ADD_TRUSTED_DEVICE "AddTrustedDevice"
 
-#ifndef DEV_AUTH_HIVIEW_ENABLE
+/* Keep compatibility with callers that only define DEV_AUTH_HIVIEW_ENABLE. */
+#if defined(DEV_AUTH_HIVIEW_ENABLE) && \
+    !defined(DEV_AUTH_HISYSEVENT_ENABLE) && !defined(DEV_AUTH_HITRACE_ENABLE)
+#define DEV_AUTH_HISYSEVENT_ENABLE
+#define DEV_AUTH_HITRACE_ENABLE
+#endif
+
+#ifndef DEV_AUTH_HITRACE_ENABLE
 
 #define DEV_AUTH_START_TRACE(tag)
 #define DEV_AUTH_FINISH_TRACE()

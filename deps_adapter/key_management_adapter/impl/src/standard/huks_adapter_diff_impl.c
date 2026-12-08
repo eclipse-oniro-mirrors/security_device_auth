@@ -14,7 +14,12 @@
  */
 
 #include "huks_adapter_diff_impl.h"
+#if defined(DEV_AUTH_USE_OPENSSL_HASH_TO_POINT) || \
+    !defined(DEV_AUTH_USE_MBEDTLS_HASH_TO_POINT)
 #include "crypto_hash_to_point.h"
+#else
+#include "mbedtls_ec_adapter.h"
+#endif
 #include "hal_error.h"
 #include "hc_log.h"
 #include "hks_api.h"
@@ -33,6 +38,8 @@ int32_t InitHks(void)
 
 int32_t HashToPointX25519(const Uint8Buff *hash, Uint8Buff *outEcPoint)
 {
+#if defined(DEV_AUTH_USE_OPENSSL_HASH_TO_POINT) || \
+    !defined(DEV_AUTH_USE_MBEDTLS_HASH_TO_POINT)
     struct HksBlob hashBlob = { hash->length, hash->val };
     struct HksBlob pointBlob = { outEcPoint->length, outEcPoint->val };
 
@@ -43,4 +50,11 @@ int32_t HashToPointX25519(const Uint8Buff *hash, Uint8Buff *outEcPoint)
     }
 
     return HAL_SUCCESS;
+#else
+    int32_t res = MbedtlsHashToPoint25519(hash, outEcPoint);
+    if (res != HAL_SUCCESS) {
+        LOGE("HashToPoint for x25519 with mbedtls failed, res: %" LOG_PUB "d", res);
+    }
+    return res;
+#endif
 }

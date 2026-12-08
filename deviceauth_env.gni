@@ -22,11 +22,15 @@ inner_api_path = "${deviceauth_path}/interfaces/inner_api"
 frameworks_path = "${deviceauth_path}/frameworks"
 services_path = "${deviceauth_path}/services"
 
+import("//base/security/device_auth/deviceauth_components.gni")
+
 declare_args() {
   deviceauth_feature_config = "//base/security/device_auth/default_config"
   device_auth_enable_soft_bus_channel = true
   device_auth_use_customized_key_adapter = false
   device_auth_enable_os_account_multi_profile = false
+  device_auth_enable_openssl = true
+  device_auth_allow_permission_mock = false
 }
 
 build_flags = [
@@ -54,4 +58,40 @@ if (defined(ohos_lite)) {
   }
 } else {
   import("${deviceauth_feature_config}/standard/config.gni")
+}
+
+# The following flags combine the OS level with the components that are
+# actually assembled into the current product. A missing component must also
+# switch the corresponding source file to its mock or no-op implementation.
+
+device_auth_support_soft_bus =
+    device_auth_enable_soft_bus_channel && has_communication_dsoftbus
+
+device_auth_support_access_token = has_security_access_token
+
+device_auth_support_hisysevent = has_hiviewdfx_hisysevent
+device_auth_support_hitrace = has_hiviewdfx_hitrace
+device_auth_support_hiview =
+    device_auth_support_hisysevent || device_auth_support_hitrace
+
+device_auth_support_openssl =
+    device_auth_enable_openssl && has_thirdparty_openssl
+
+device_auth_support_napi = has_arkui_napi && has_thirdparty_node
+
+device_auth_support_os_account =
+    !defined(ohos_lite) && has_account_os_account &&
+    has_notification_common_event_service && has_ability_ability_base &&
+    has_communication_netmanager_base && has_systemabilitymgr_samgr
+
+# Keep the historical default for standalone builds: without product part
+# information, the memmgr/eventhandler dependent paths are disabled.
+if (deviceauth_parts_info_available) {
+  # Keep the historical memmgr override semantics: the override part alone
+  # controls the critical handler and its memmgr client dependency.
+  device_auth_support_memmgr = has_resourceschedule_memmgr_override
+  device_auth_support_eventhandler = has_notification_eventhandler
+} else {
+  device_auth_support_memmgr = false
+  device_auth_support_eventhandler = false
 }

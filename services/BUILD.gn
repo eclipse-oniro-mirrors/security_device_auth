@@ -54,7 +54,7 @@ if (os_level == "mini" || os_level == "small") {
       "//build/lite/config/component/cJSON:cjson_shared",
       "//commonlibrary/utils_lite:utils",
     ]
-    if (device_auth_enable_soft_bus_channel) {
+    if (device_auth_support_soft_bus) {
       deps += [ "//foundation/communication/dsoftbus/sdk:softbus_client" ]
     }
     if (enable_extend_plugin) {
@@ -201,13 +201,25 @@ if (os_level == "mini" || os_level == "small") {
       sources += sa_subscriber_files
       sources += net_observer_files
     }
-    if (timeline_memmgr_enable) {
-      sources += sa_load_on_demand_files
+    if (cache_common_event_enabled) {
+      sources += cache_common_event_handler_files
     } else {
       sources += cache_common_event_handler_mock_files
+    }
+    if (timeline_memmgr_enable) {
+      sources += critical_handler_files
+    } else {
       sources += critical_handler_mock_files
     }
-    sources += permission_adapter_files
+    if (device_auth_support_access_token) {
+      sources += permission_adapter_files
+    } else {
+      assert(defined(ohos_lite) || device_auth_allow_permission_mock,
+             "security_access_token is missing; " +
+                 "set device_auth_allow_permission_mock=true only for " +
+                 "non-security products")
+      sources += permission_adapter_mock_files
+    }
     if (enable_identity_service) {
       sources += identity_service_files
     } else {
@@ -216,7 +228,15 @@ if (os_level == "mini" || os_level == "small") {
     sources += hiview_adapter_files
     defines = deviceauth_defines
     defines += [ "HILOG_ENABLE" ]
-    defines += [ "DEV_AUTH_HIVIEW_ENABLE" ]
+    if (device_auth_support_hiview) {
+      defines += [ "DEV_AUTH_HIVIEW_ENABLE" ]
+    }
+    if (device_auth_support_hisysevent) {
+      defines += [ "DEV_AUTH_HISYSEVENT_ENABLE" ]
+    }
+    if (device_auth_support_hitrace) {
+      defines += [ "DEV_AUTH_HITRACE_ENABLE" ]
+    }
     cflags = build_flags
     cflags += [
       "-DDEV_AUTH_WORK_THREAD_STACK_SIZE=${device_auth_hichain_thread_stack_size}",
@@ -250,21 +270,24 @@ if (os_level == "mini" || os_level == "small") {
     deps = [ "${deps_adapter_path}:${hal_module_name}" ]
 
     external_deps = [
-      "access_token:libaccesstoken_sdk",
       "bounds_checking_function:libsec_shared",
       "cJSON:cjson",
       "c_utils:utils",
       "hilog:libhilog",
-      "hisysevent:libhisysevent",
-      "hitrace:hitrace_meter",
       "ipc:ipc_single",
     ]
-    if (device_auth_enable_soft_bus_channel) {
-      external_deps += [
-        "dsoftbus:softbus_client",
-      ]
+    if (device_auth_support_access_token) {
+      external_deps += [ "access_token:libaccesstoken_sdk" ]
     }
-
+    if (device_auth_support_hisysevent) {
+      external_deps += [ "hisysevent:libhisysevent" ]
+    }
+    if (device_auth_support_hitrace) {
+      external_deps += [ "hitrace:hitrace_meter" ]
+    }
+    if (device_auth_support_soft_bus) {
+      external_deps += [ "dsoftbus:softbus_client" ]
+    }
     if (support_os_account) {
       external_deps += [
         "ability_base:want",
@@ -303,7 +326,15 @@ if (os_level == "mini" || os_level == "small") {
     ]
 
     sources = deviceauth_ipc_files
-    sources += permission_adapter_files
+    if (device_auth_support_access_token) {
+      sources += permission_adapter_files
+    } else {
+      assert(defined(ohos_lite) || device_auth_allow_permission_mock,
+             "security_access_token is missing; " +
+                 "set device_auth_allow_permission_mock=true only for " +
+                 "non-security products")
+      sources += permission_adapter_mock_files
+    }
     sources += [ "${frameworks_path}/src/ipc_sdk.c" ]
     sources += [ "${frameworks_path}/src/identity_service_ipc_sdk.c" ]
     sources += [ "${frameworks_path}/sdk/sa_listener/src/sa_listener.cpp" ]
@@ -332,17 +363,23 @@ if (os_level == "mini" || os_level == "small") {
     deps = [ "${deps_adapter_path}:${hal_module_name}" ]
 
     external_deps = [
-      "access_token:libaccesstoken_sdk",
       "bounds_checking_function:libsec_shared",
       "cJSON:cjson",
       "c_utils:utils",
       "hilog:libhilog",
-      "hisysevent:libhisysevent",
-      "hitrace:hitrace_meter",
       "init:libbegetutil",
       "ipc:ipc_single",
       "samgr:samgr_proxy",
     ]
+    if (device_auth_support_access_token) {
+      external_deps += [ "access_token:libaccesstoken_sdk" ]
+    }
+    if (device_auth_support_hisysevent) {
+      external_deps += [ "hisysevent:libhisysevent" ]
+    }
+    if (device_auth_support_hitrace) {
+      external_deps += [ "hitrace:hitrace_meter" ]
+    }
   }
 
   ohos_shared_library("deviceauth_service") {
@@ -376,7 +413,15 @@ if (os_level == "mini" || os_level == "small") {
     ]
 
     defines = [ "HILOG_ENABLE" ]
-    defines += [ "DEV_AUTH_HIVIEW_ENABLE" ]
+    if (device_auth_support_hiview) {
+      defines += [ "DEV_AUTH_HIVIEW_ENABLE" ]
+    }
+    if (device_auth_support_hisysevent) {
+      defines += [ "DEV_AUTH_HISYSEVENT_ENABLE" ]
+    }
+    if (device_auth_support_hitrace) {
+      defines += [ "DEV_AUTH_HITRACE_ENABLE" ]
+    }
     defines += [ "DEV_AUTH_SERVICE_BUILD" ]
 
     if (use_musl) {
@@ -391,6 +436,8 @@ if (os_level == "mini" || os_level == "small") {
     sources += sdk_load_on_demand_mock_files
     if (event_handler_enabled) {
       sources += unload_handler_files
+    } else {
+      sources += unload_handler_mock_files
     }
     deps = [
       ":deviceauth",

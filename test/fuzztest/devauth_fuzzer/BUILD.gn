@@ -97,7 +97,7 @@ ohos_fuzztest("DevAuthFuzzTest") {
     "ipc:ipc_core",
     "samgr:samgr_proxy",
   ]
-  if (device_auth_enable_soft_bus_channel) {
+  if (device_auth_support_soft_bus) {
     external_deps += [ "dsoftbus:softbus_client" ]
   }
   if (support_os_account) {

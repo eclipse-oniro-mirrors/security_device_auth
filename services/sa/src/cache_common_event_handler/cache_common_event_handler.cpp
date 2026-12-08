@@ -75,7 +75,7 @@ static int32_t GetOsAccountFromExtraData(const OHOS::OnDemandReasonExtraData* ex
 
 static void RecordAndReportCacheEvent(int32_t osAccountId, const std::string &eventType)
 {
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData;
     eventData.funcName = CACHE_COMMON_EVENT;
     eventData.osAccountId = osAccountId;

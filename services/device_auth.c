@@ -699,7 +699,7 @@ static int32_t GetPseudonymId(int32_t osAccountId, const char *indexKey, char **
     return pseudonymInstance->getPseudonymId(osAccountId, indexKey, pseudonymId);
 }
 
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
 static void ReportCredentialInfo(const char *reqJsonStr, DevAuthCallEvent *eventData)
 {
     CJson *reqJson = CreateJsonFromString(reqJsonStr);
@@ -732,7 +732,7 @@ static void ReportCredentialInfo(const char *reqJsonStr, DevAuthCallEvent *event
 
 static void ReportCredentialEvent(int32_t errorCode, int32_t operationCode, const char *reqJsonStr)
 {
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData;
     switch (operationCode) {
         case CRED_OP_QUERY:

@@ -68,7 +68,7 @@ static void RecordAndReportCommonEvent(const CJson *cmdParamJson, const std::str
 {
     int osAccountId = DEFAULT_OS_ACCOUNT;
     (void)GetIntFromJson(cmdParamJson, FIELD_COMMON_EVENT_CODE, &osAccountId);
-#ifdef DEV_AUTH_HIVIEW_ENABLE
+#ifdef DEV_AUTH_HISYSEVENT_ENABLE
     DevAuthCallEvent eventData;
     eventData.funcName = COMMON_EVENT;
     eventData.osAccountId = osAccountId;
