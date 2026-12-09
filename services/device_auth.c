@@ -1106,6 +1106,7 @@ DEVICE_AUTH_API_PUBLIC int InitDeviceAuthService(void)
     InitOsAccountAdapter();
     res = InitAllModules();
     if (res != HC_SUCCESS) {
+        DestroyOsAccountAdapter();
         DestroyCredentialMgr();
         DestroyCa();
         DestroyGmAndGa();
@@ -1114,8 +1115,9 @@ DEVICE_AUTH_API_PUBLIC int InitDeviceAuthService(void)
     INIT_PERFORMANCE_DUMPER();
     InitPseudonymModule();
     InitAccountTaskManager();
-    SetInitStatus();
     HandleCacheCommonEvent();
+    SubscribeSystemAbility();
+    SetInitStatus();
     LOGI("[End]: [Service]: Init device auth service successfully!");
     return HC_SUCCESS;
 }
@@ -1127,6 +1129,7 @@ DEVICE_AUTH_API_PUBLIC void DestroyDeviceAuthService(void)
         LOGI("[End]: [Service]: The service has not been initialized!");
         return;
     }
+    UnSubscribeAll();
     DestroyOperationDataManager();
     DestroyLightSessionManager();
     DestroyTaskManager();

@@ -1781,6 +1781,7 @@ static void DevAuthDataBaseDump(int fd)
 static void OnCredRelationChange(CredRelationChangeType type, int32_t osAccountId,
     int32_t subProfileId, const char *credId)
 {
+    (void)LockHcMutex(g_credMutex);
     switch (type) {
         case CRED_RELATION_ACTIVE:
             PostCredActive(osAccountId, subProfileId, credId);
@@ -1792,6 +1793,7 @@ static void OnCredRelationChange(CredRelationChangeType type, int32_t osAccountI
             LOGW("[CRED#DB]: invalid type!");
             break;
     }
+    UnlockHcMutex(g_credMutex);
 }
 
 static void OnSubProfileDeleted(int32_t osAccountId, int32_t subProfileId)
@@ -1811,6 +1813,7 @@ static void OnSubProfileDeleted(int32_t osAccountId, int32_t subProfileId)
         (void)DelCredentialInner(osAccountId, subProfileId, false, &delParams);
     }
     ClearCredentialVec(&credentialVec);
+    (void)SaveOsAccountCredDb(osAccountId);
 }
 #endif
 

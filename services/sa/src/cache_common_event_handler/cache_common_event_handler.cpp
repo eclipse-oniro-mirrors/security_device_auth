@@ -32,15 +32,45 @@
 
 static const std::string COMMON_EVENT_ACTION_NAME = "common_event_action_name";
 
-static void HandleCacheCommonEventInner(const char *eventName, int32_t eventCode)
+#ifdef DEVAUTH_ENABLE_OS_ACCOUNT_MULTI_PROFILE
+static int32_t GetIntParamFromWant(const std::map<std::string, std::string> &want, const std::string &paramName,
+    int32_t defaultValue)
 {
+    auto it = want.find(paramName);
+    if (it == want.end()) {
+        return defaultValue;
+    }
+    return static_cast<int32_t>(StringToInt64(it->second.c_str()));
+}
+
+static void HandleSubProfileEvent(const std::string &action, const std::map<std::string, std::string> &want)
+{
+    int32_t osAccountId = GetIntParamFromWant(want, FIELD_USER_ID, DEFAULT_OS_ACCOUNT);
+    if (action == OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_OS_ACCOUNT_SUB_PROFILE_SWITCHED) {
+        int32_t fromSubProfileId = GetIntParamFromWant(want, FIELD_FROM_SUB_PROFILE_ID, DEFAULT_SUB_PROFILE_ID);
+        int32_t toSubProfileId = GetIntParamFromWant(want, FIELD_TO_SUB_PROFILE_ID, DEFAULT_SUB_PROFILE_ID);
+        LOGI("[CacheCommonEvent]: osAccountId: %" LOG_PUB "d, fromSubProfileId: %" LOG_PUB "d, "
+            "toSubProfileId: %" LOG_PUB "d.", osAccountId, fromSubProfileId, toSubProfileId);
+        NotifySubProfileSwitched(osAccountId, fromSubProfileId, toSubProfileId);
+    } else {
+        int32_t subProfileId = GetIntParamFromWant(want, FIELD_SUB_PROFILE_ID, DEFAULT_SUB_PROFILE_ID);
+        LOGI("[CacheCommonEvent]: osAccountId: %" LOG_PUB "d, subProfileId: %" LOG_PUB "d.",
+            osAccountId, subProfileId);
+        NotifySubProfileDeleted(osAccountId, subProfileId);
+    }
+}
+#endif
+
+static void HandleCacheCommonEventInner(const std::string &eventName, int32_t eventCode,
+    const std::map<std::string, std::string> &want)
+{
+    (void)want;
     CJson *cmdParamJson = CreateJson();
     if (cmdParamJson == nullptr) {
         LOGE("[CacheCommonEvent]: Failed to create cmd params json.");
         return;
     }
-    if (AddStringToJson(cmdParamJson, FIELD_COMMON_EVENT_NAME, eventName)
-        != HC_SUCCESS) {
+    if (AddStringToJson(cmdParamJson, FIELD_COMMON_EVENT_NAME, eventName.c_str()) != HC_SUCCESS) {
         LOGE("[CacheCommonEvent]: Failed to add common event name to json.");
         FreeJson(cmdParamJson);
         return;
@@ -50,6 +80,18 @@ static void HandleCacheCommonEventInner(const char *eventName, int32_t eventCode
         FreeJson(cmdParamJson);
         return;
     }
+#ifdef DEVAUTH_ENABLE_OS_ACCOUNT_MULTI_PROFILE
+    if ((eventName == OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_DISTRIBUTED_ACCOUNT_LOGIN) ||
+        (eventName == OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_DISTRIBUTED_ACCOUNT_LOGOUT)) {
+        int32_t subProfileId = GetIntParamFromWant(want, FIELD_SUB_PROFILE_ID, DEFAULT_SUB_PROFILE_ID);
+        LOGI("[CacheCommonEvent]: subProfileId is: %" LOG_PUB "d", subProfileId);
+        if (AddIntToJson(cmdParamJson, FIELD_SUB_PROFILE_ID, subProfileId) != HC_SUCCESS) {
+            LOGE("[CacheCommonEvent]: Failed to add subProfileId to json.");
+            FreeJson(cmdParamJson);
+            return;
+        }
+    }
+#endif
     LOGI("[CacheCommonEvent]: start handle common event.");
     int32_t res = ExecuteAccountAuthCmd(DEFAULT_OS_ACCOUNT, HANDLE_COMMON_EVENT, cmdParamJson, nullptr);
     FreeJson(cmdParamJson);
@@ -107,6 +149,37 @@ static void RecordAndReportCacheEvent(int32_t osAccountId, const std::string &ev
     DestroyOperationRecord(operation);
 }
 
+static void HandleOneCacheCommonEvent(OHOS::OnDemandReasonExtraData *extraData)
+{
+    auto want = extraData->GetWant();
+    auto it = want.find(COMMON_EVENT_ACTION_NAME);
+    if (it == want.end()) {
+        LOGW("common event not found.");
+        return;
+    }
+#ifdef DEVAUTH_ENABLE_OS_ACCOUNT_MULTI_PROFILE
+    if ((it->second == OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_OS_ACCOUNT_SUB_PROFILE_SWITCHED) ||
+        (it->second == OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_OS_ACCOUNT_SUB_PROFILE_DELETED)) {
+        LOGI("common event name: %" LOG_PUB "s.", it->second.c_str());
+        HandleSubProfileEvent(it->second, want);
+        return;
+    }
+#endif
+    int32_t osAccountId = GetOsAccountFromExtraData(extraData, it->second, want);
+    LOGI("common event name: %" LOG_PUB "s.", it->second.c_str());
+    RecordAndReportCacheEvent(osAccountId, it->second);
+    if (it->second == OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED) {
+        LOGI("[CacheCommonEvent]: user unlocked, userId %" LOG_PUB "d.", osAccountId);
+        NotifyOsAccountUnlocked(osAccountId);
+    } else if (it->second == OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_REMOVED) {
+        LOGI("[CacheCommonEvent]: user removed, userId %" LOG_PUB "d.", osAccountId);
+        NotifyOsAccountRemoved(osAccountId);
+    } else {
+        LOGI("[CacheCommonEvent]: receive other event.");
+    }
+    HandleCacheCommonEventInner(it->second, osAccountId, want);
+}
+
 void HandleCacheCommonEvent(void)
 {
     auto saMgr = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
@@ -133,26 +206,7 @@ void HandleCacheCommonEvent(void)
             continue;
         }
         LOGI("code: %" LOG_PUB "d, data: %" LOG_PUB "s", extraData->GetCode(), extraData->GetData().c_str());
-        auto want = extraData->GetWant();
-        auto it = want.find(COMMON_EVENT_ACTION_NAME);
-        if (it == want.end()) {
-            LOGW("common event not found.");
-            delete extraData;
-            continue;
-        }
-        int32_t osAccountId = GetOsAccountFromExtraData(extraData, it->second, want);
-        LOGI("common event name: %" LOG_PUB "s.", it->second.c_str());
-        RecordAndReportCacheEvent(osAccountId, it->second);
-        if (it->second == OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED) {
-            LOGI("[CacheCommonEvent]: user unlocked, userId %" LOG_PUB "d.", osAccountId);
-            NotifyOsAccountUnlocked(osAccountId);
-        } else if (it->second == OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_REMOVED) {
-            LOGI("[CacheCommonEvent]: user removed, userId %" LOG_PUB "d.", osAccountId);
-            NotifyOsAccountRemoved(osAccountId);
-        } else {
-            LOGI("[CacheCommonEvent]: receive other event.");
-        }
-        HandleCacheCommonEventInner(it->second.c_str(), osAccountId);
+        HandleOneCacheCommonEvent(extraData);
         delete extraData;
     }
 }

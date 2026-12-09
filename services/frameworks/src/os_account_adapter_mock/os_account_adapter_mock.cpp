@@ -50,6 +50,10 @@ void RemoveOsAccountEventCallback(EventCallbackId callbackId)
 
 void InitOsAccountAdapter(void) {}
 
+void SubscribeSystemAbility(void) {}
+
+void UnSubscribeAll(void) {}
+
 void DestroyOsAccountAdapter(void) {}
 
 int32_t GetAllOsAccountIds(int32_t **osAccountIds, uint32_t *size)
@@ -70,6 +74,19 @@ int32_t GetCurrentActiveOsAccountId(void)
 }
 
 #ifdef DEVAUTH_ENABLE_OS_ACCOUNT_MULTI_PROFILE
+void NotifySubProfileSwitched(int32_t osAccountId, int32_t fromSubProfileId, int32_t toSubProfileId)
+{
+    (void)osAccountId;
+    (void)fromSubProfileId;
+    (void)toSubProfileId;
+}
+
+void NotifySubProfileDeleted(int32_t osAccountId, int32_t subProfileId)
+{
+    (void)osAccountId;
+    (void)subProfileId;
+}
+
 void SetProfileDeleteCallbackForGroup(ProfileDeleteCallback callback)
 {
     (void)callback;

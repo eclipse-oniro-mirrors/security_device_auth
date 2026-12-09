@@ -308,6 +308,13 @@ static void StopNetObserver(void)
     UnlockHcMutex(&g_osAccountMutex);
 }
 
+void UnSubscribeAll(void)
+{
+    UnSubscribeSystemAbility();
+    UnSubscribeCommonEvent();
+    StopNetObserver();
+}
+
 static void NotifySystemAbilityAdded(int32_t systemAbilityId)
 {
     if (systemAbilityId == OHOS::COMMON_EVENT_SERVICE_ID) {
@@ -321,7 +328,7 @@ static void NotifySystemAbilityAdded(int32_t systemAbilityId)
     }
 }
 
-static void SubscribeSystemAbility(void)
+void SubscribeSystemAbility(void)
 {
     OHOS::sptr<OHOS::ISystemAbilityManager> sysMgr =
         OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
@@ -399,7 +406,6 @@ void InitOsAccountAdapter(void)
     g_callbackVec = CREATE_HC_VECTOR(EventCallbackVec);
     g_isInitialized = true;
     UnlockHcMutex(&g_osAccountMutex);
-    SubscribeSystemAbility();
 }
 
 void DestroyOsAccountAdapter(void)
@@ -411,10 +417,7 @@ void DestroyOsAccountAdapter(void)
     }
     g_isInitialized = false;
     DESTROY_HC_VECTOR(EventCallbackVec, &g_callbackVec);
-    UnSubscribeCommonEvent();
-    StopNetObserver();
     UnlockHcMutex(&g_osAccountMutex);
-    UnSubscribeSystemAbility();
 }
 
 bool IsOsAccountUnlocked(int32_t osAccountId)

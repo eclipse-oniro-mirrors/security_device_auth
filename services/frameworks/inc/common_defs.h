@@ -134,6 +134,8 @@
 #define FIELD_UPGRADE_FLAG "upgradeFlag"
 #define FIELD_COMMON_EVENT_NAME "commonEventName"
 #define FIELD_COMMON_EVENT_CODE "commonEventCode"
+#define FIELD_FROM_SUB_PROFILE_ID "fromSubProfileId"
+#define FIELD_TO_SUB_PROFILE_ID "toSubProfileId"
 #define FIELD_IS_SINGLE_CRED "isSingleCred"
 #define FIELD_ACCOUNT_PEER_PK_WITH_SIG "peerPkWithSig"
 #define FIELD_ACCOUNT_SERVICE_ID "serviceId"

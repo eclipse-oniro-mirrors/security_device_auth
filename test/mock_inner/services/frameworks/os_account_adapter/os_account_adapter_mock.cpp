@@ -81,6 +81,24 @@ extern "C" void InitOsAccountAdapter(void)
     LOGE("InitOsAccountAdapter called without mock!");
 }
 
+extern "C" void SubscribeSystemAbility(void)
+{
+    if (g_mockOsAccountAdapter) {
+        g_mockOsAccountAdapter->SubscribeSystemAbility();
+        return;
+    }
+    LOGE("SubscribeSystemAbility called without mock!");
+}
+
+extern "C" void UnSubscribeAll(void)
+{
+    if (g_mockOsAccountAdapter) {
+        g_mockOsAccountAdapter->UnSubscribeAll();
+        return;
+    }
+    LOGE("UnSubscribeAll called without mock!");
+}
+
 extern "C" void DestroyOsAccountAdapter(void)
 {
     if (g_mockOsAccountAdapter) {

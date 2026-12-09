@@ -70,12 +70,16 @@ bool IsOsAccountUnlocked(int32_t osAccountId);
 int32_t DevAuthGetRealOsAccountLocalId(int32_t inputId);
 bool CheckIsForegroundOsAccountId(int32_t osAccountId);
 void InitOsAccountAdapter(void);
+void SubscribeSystemAbility(void);
+void UnSubscribeAll(void);
 void DestroyOsAccountAdapter(void);
 int32_t GetAllOsAccountIds(int32_t **osAccountIds, uint32_t *size);
 bool IsOsAccountSupported(void);
 int32_t GetCurrentActiveOsAccountId(void);
 
 #ifdef DEVAUTH_ENABLE_OS_ACCOUNT_MULTI_PROFILE
+void NotifySubProfileSwitched(int32_t osAccountId, int32_t fromSubProfileId, int32_t toSubProfileId);
+void NotifySubProfileDeleted(int32_t osAccountId, int32_t subProfileId);
 void SetProfileDeleteCallbackForGroup(ProfileDeleteCallback callback);
 void SetProfileDeleteCallbackForCred(ProfileDeleteCallback callback);
 void SetProfileSwitchedCallbackForGroup(ProfileSwitchedCallback callback);
