@@ -15,6 +15,7 @@
 
 #include "os_account_adapter.h"
 
+#include <string>
 #include <vector>
 #include "account_subscriber.h"
 #include "common_defs.h"
@@ -66,6 +67,17 @@ static CredRelationChangeCallback g_credCallback = nullptr;
 static ProfileDeleteCallback g_deleteGroupCallback = nullptr;
 static ProfileDeleteCallback g_deleteCredCallback = nullptr;
 static ProfileSwitchedCallback g_groupSwitchedCallback = nullptr;
+
+typedef struct {
+    AccountSwitchBroadcastType type;
+    int32_t osAccountId;
+    int32_t subProfileId;
+    std::string groupId;
+    std::string udid;
+    std::string credId;
+} RelationChangeRecord;
+
+static std::vector<RelationChangeRecord> g_relationChangeRecords;
 #endif
 
 void NotifyOsAccountUnlocked(int32_t osAccountId)
@@ -107,77 +119,120 @@ static int32_t ConvertStrToSubProfileId(const char *subProfileIdStr, int32_t *su
     return HC_SUCCESS;
 }
 
+static void DispatchGroupRelationChange(const RelationChangeRecord &record)
+{
+    switch (record.type) {
+        case ACCOUNT_SWITCH_BROADCAST_DEVICE_INACTIVE:
+            g_groupCallback(DEVICE_RELATION_INACTIVE, record.osAccountId, record.subProfileId,
+                record.groupId.c_str(), record.udid.c_str());
+            break;
+        case ACCOUNT_SWITCH_BROADCAST_DEVICE_ACTIVE:
+            g_groupCallback(DEVICE_RELATION_ACTIVE, record.osAccountId, record.subProfileId,
+                record.groupId.c_str(), record.udid.c_str());
+            break;
+        case ACCOUNT_SWITCH_BROADCAST_GROUP_INACTIVE:
+            g_groupCallback(GROUP_RELATION_INACTIVE, record.osAccountId, record.subProfileId,
+                record.groupId.c_str(), record.udid.c_str());
+            break;
+        case ACCOUNT_SWITCH_BROADCAST_GROUP_ACTIVE:
+            g_groupCallback(GROUP_RELATION_ACTIVE, record.osAccountId, record.subProfileId,
+                record.groupId.c_str(), record.udid.c_str());
+            break;
+        default:
+            LOGE("[OsAccountAdapter]: invalid group relation change type!");
+            break;
+    }
+}
+
+static void DispatchCredRelationChange(const RelationChangeRecord &record)
+{
+    switch (record.type) {
+        case ACCOUNT_SWITCH_BROADCAST_CREDENTIAL_INACTIVE:
+            g_credCallback(CRED_RELATION_INACTIVE, record.osAccountId, record.subProfileId,
+                record.credId.c_str());
+            break;
+        case ACCOUNT_SWITCH_BROADCAST_CREDENTIAL_ACTIVE:
+            g_credCallback(CRED_RELATION_ACTIVE, record.osAccountId, record.subProfileId,
+                record.credId.c_str());
+            break;
+        default:
+            LOGE("[OsAccountAdapter]: invalid cred relation change type!");
+            break;
+    }
+}
+
+static void DispatchRelationChange(const RelationChangeRecord &record)
+{
+    switch (record.type) {
+        case ACCOUNT_SWITCH_BROADCAST_DEVICE_INACTIVE:
+        case ACCOUNT_SWITCH_BROADCAST_DEVICE_ACTIVE:
+        case ACCOUNT_SWITCH_BROADCAST_GROUP_INACTIVE:
+        case ACCOUNT_SWITCH_BROADCAST_GROUP_ACTIVE:
+            if (g_groupCallback == nullptr) {
+                LOGE("[OsAccountAdapter]: group callback is null!");
+                return;
+            }
+            DispatchGroupRelationChange(record);
+            break;
+        case ACCOUNT_SWITCH_BROADCAST_CREDENTIAL_INACTIVE:
+        case ACCOUNT_SWITCH_BROADCAST_CREDENTIAL_ACTIVE:
+            if (g_credCallback == nullptr) {
+                LOGE("[OsAccountAdapter]: cred callback is null!");
+                return;
+            }
+            DispatchCredRelationChange(record);
+            break;
+        default:
+            LOGE("[OsAccountAdapter]: invalid relation change type!");
+            break;
+    }
+}
+
 void NotifyGroupRelationChange(AccountSwitchBroadcastType type, int32_t osAccountId, const char *subProfileIdStr,
     const char *groupId, const char *udid)
 {
-    (void)LockHcMutex(&g_osAccountMutex);
     int32_t subProfileId = DEFAULT_SUB_PROFILE_ID;
     int32_t res = ConvertStrToSubProfileId(subProfileIdStr, &subProfileId);
     if (res != HC_SUCCESS) {
         LOGE("[OsAccountAdapter]: Failed to convert string to subProfileId!");
-        UnlockHcMutex(&g_osAccountMutex);
         return;
     }
-    if (g_groupCallback == nullptr) {
-        LOGE("[OsAccountAdapter]: callback is null!");
-        UnlockHcMutex(&g_osAccountMutex);
-        return;
-    }
-    switch (type) {
-        case ACCOUNT_SWITCH_BROADCAST_DEVICE_INACTIVE:
-            g_groupCallback(DEVICE_RELATION_INACTIVE, osAccountId, subProfileId, groupId, udid);
-            break;
-        case ACCOUNT_SWITCH_BROADCAST_DEVICE_ACTIVE:
-            g_groupCallback(DEVICE_RELATION_ACTIVE, osAccountId, subProfileId, groupId, udid);
-            break;
-        case ACCOUNT_SWITCH_BROADCAST_GROUP_INACTIVE:
-            g_groupCallback(GROUP_RELATION_INACTIVE, osAccountId, subProfileId, groupId, udid);
-            break;
-        case ACCOUNT_SWITCH_BROADCAST_GROUP_ACTIVE:
-            g_groupCallback(GROUP_RELATION_ACTIVE, osAccountId, subProfileId, groupId, udid);
-            break;
-        default:
-            LOGE("[OsAccountAdapter]: invalid type!");
-            break;
-    }
-    UnlockHcMutex(&g_osAccountMutex);
+    RelationChangeRecord record;
+    record.type = type;
+    record.osAccountId = osAccountId;
+    record.subProfileId = subProfileId;
+    record.groupId = (groupId == nullptr) ? "" : groupId;
+    record.udid = (udid == nullptr) ? "" : udid;
+    g_relationChangeRecords.push_back(record);
 }
 
 void NotifyCredRelationChange(AccountSwitchBroadcastType type, int32_t osAccountId, const char *subProfileIdStr,
     const char *credId)
 {
-    (void)LockHcMutex(&g_osAccountMutex);
     int32_t subProfileId = DEFAULT_SUB_PROFILE_ID;
     int32_t res = ConvertStrToSubProfileId(subProfileIdStr, &subProfileId);
     if (res != HC_SUCCESS) {
         LOGE("[OsAccountAdapter]: Failed to convert string to subProfileId!");
-        UnlockHcMutex(&g_osAccountMutex);
         return;
     }
-    if (g_credCallback == nullptr) {
-        LOGE("[OsAccountAdapter]: callback is null!");
-        UnlockHcMutex(&g_osAccountMutex);
-        return;
-    }
-    switch (type) {
-        case ACCOUNT_SWITCH_BROADCAST_CREDENTIAL_INACTIVE:
-            g_credCallback(CRED_RELATION_INACTIVE, osAccountId, subProfileId, credId);
-            break;
-        case ACCOUNT_SWITCH_BROADCAST_CREDENTIAL_ACTIVE:
-            g_credCallback(CRED_RELATION_ACTIVE, osAccountId, subProfileId, credId);
-            break;
-        default:
-            LOGE("[OsAccountAdapter]: invalid type!");
-            break;
-    }
-    UnlockHcMutex(&g_osAccountMutex);
+    RelationChangeRecord record;
+    record.type = type;
+    record.osAccountId = osAccountId;
+    record.subProfileId = subProfileId;
+    record.credId = (credId == nullptr) ? "" : credId;
+    g_relationChangeRecords.push_back(record);
 }
 
 void NotifySubProfileSwitched(int32_t osAccountId, int32_t fromSubProfileId, int32_t toSubProfileId)
 {
+    (void)LockHcMutex(&g_osAccountMutex);
     NotifyAccountSwitch(osAccountId, fromSubProfileId, toSubProfileId,
         NotifyGroupRelationChange, NotifyCredRelationChange);
-    (void)LockHcMutex(&g_osAccountMutex);
+    // Dispatch the relation changes collected during the account switch after it completes.
+    for (const auto &record : g_relationChangeRecords) {
+        DispatchRelationChange(record);
+    }
+    g_relationChangeRecords.clear();
     if (g_groupSwitchedCallback != nullptr) {
         g_groupSwitchedCallback(osAccountId, toSubProfileId);
     }
@@ -403,6 +458,9 @@ void InitOsAccountAdapter(void)
         UnlockHcMutex(&g_osAccountMutex);
         return;
     }
+#ifdef DEVAUTH_ENABLE_OS_ACCOUNT_MULTI_PROFILE
+    g_relationChangeRecords.clear();
+#endif
     g_callbackVec = CREATE_HC_VECTOR(EventCallbackVec);
     g_isInitialized = true;
     UnlockHcMutex(&g_osAccountMutex);
@@ -416,6 +474,9 @@ void DestroyOsAccountAdapter(void)
         return;
     }
     g_isInitialized = false;
+#ifdef DEVAUTH_ENABLE_OS_ACCOUNT_MULTI_PROFILE
+    g_relationChangeRecords.clear();
+#endif
     DESTROY_HC_VECTOR(EventCallbackVec, &g_callbackVec);
     UnlockHcMutex(&g_osAccountMutex);
 }
@@ -445,7 +506,7 @@ int32_t GetAllOsAccountIds(int32_t **osAccountIds, uint32_t *size)
         LOGE("[OsAccountNativeFwk][QueryAllCreatedOsAccounts]: failed. [Res]: %" LOG_PUB "d", res);
         return HC_ERROR;
     }
-    *osAccountIds = (int32_t *)HcMalloc(accountSize * sizeof(int32_t), 0);
+    *osAccountIds = static_cast<int32_t *>(HcMalloc(accountSize * sizeof(int32_t), 0));
     if (*osAccountIds == nullptr) {
         LOGE("[OsAccountAdapter]: Failed to alloc memory for osAccountIds!");
         return HC_ERR_ALLOC_MEMORY;
