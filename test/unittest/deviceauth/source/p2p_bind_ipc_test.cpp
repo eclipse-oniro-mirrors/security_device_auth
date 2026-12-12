@@ -71,12 +71,12 @@ static uint32_t g_transmitDataLen = 0;
 
 static bool IsHuksGenerateKeyAvailable()
 {
-    void *handle = dlopen(HUKS_EXT_PLUGIN_SO, RTLD_NOW);
-    if (handle == nullptr) {
-        return false;
-    }
-    (void)dlclose(handle);
-    return true;
+    // HUKS keeps state and function pointers from the extension plugin after
+    // it is loaded. Keep the plugin mapped for the whole test process:
+    // repeated dlopen/dlclose can unmap it while HUKS still uses it and cause
+    // probabilistic crashes in later test cases.
+    static void *handle = dlopen(HUKS_EXT_PLUGIN_SO, RTLD_NOW | RTLD_NODELETE);
+    return handle != nullptr;
 }
 
 static void NativeTokenSet(const char *procName)
